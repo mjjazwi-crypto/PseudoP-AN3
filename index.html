@@ -124,6 +124,9 @@ h1,h1.en{font:400 clamp(2.3rem,9vw,3.3rem)/1.15 'UnifrakturCook',Cairo,serif;let
   box-shadow:0 0 0 3px color-mix(in srgb,var(--hi) 27%,transparent),0 0 22px var(--hi);
   animation:pulse 1.2s ease-in-out infinite;pointer-events:none}
 @keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--hi) 7%,transparent),0 0 30px var(--hi)}}
+.hl .hln,.hl2 .hln{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:22px;height:22px;padding:0 7px;border-radius:999px;
+  background:var(--cover);border:2px solid var(--hi);color:var(--covertx);font:800 13px/1 'Space Grotesk',sans-serif;direction:ltr;
+  display:flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 2px 8px #0008;pointer-events:none}
 
 /* ---- study pins (numbers -> names), themed ---- */
 .pin{position:absolute;border:0;padding:0;margin:0;background:transparent;border-radius:6px;cursor:pointer;transition:background .15s,box-shadow .15s}
@@ -136,20 +139,12 @@ h1,h1.en{font:400 clamp(2.3rem,9vw,3.3rem)/1.15 'UnifrakturCook',Cairo,serif;let
   display:flex;align-items:center;justify-content:center;pointer-events:none}
 .pin .lbl{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;
   background:var(--cover);border:1.5px solid var(--hi);border-radius:inherit;color:var(--covertx);
-  font:600 12px/1.15 'Space Grotesk',sans-serif;direction:ltr;padding:0 4px;overflow:hidden;overflow-wrap:anywhere;pointer-events:none}
-.pin .tip{display:none;position:absolute;left:50%;top:calc(100% + 6px);width:max-content;max-width:var(--tipw,70%);
-  background:var(--cover);border:1.5px solid var(--hi);color:var(--covertx);border-radius:9px;padding:4px 9px;
-  font:600 12px/1.3 'Space Grotesk',sans-serif;direction:ltr;text-align:center;pointer-events:none;
-  box-shadow:0 6px 18px #0009;transform:translateX(-50%)}
+  direction:ltr;padding:0;overflow:hidden;pointer-events:none;line-height:1.1}
+.pin .lbl>span{display:block;max-width:100%;font:600 12px/1.1 'Space Grotesk',sans-serif;
+  transform-origin:center center;overflow-wrap:anywhere}
 .pin.show{z-index:6;background:transparent;box-shadow:none}
 .pin.show .num{opacity:0}
 .pin.show .lbl{display:flex}
-.pin.show.tipmode .lbl{display:none}
-.pin.show.tipmode .num{opacity:1}
-.pin.show.tipmode{z-index:8;box-shadow:inset 0 0 0 2px var(--hi)}
-.pin.show.tipmode .tip{display:block}
-.pin.show.tipmode.up .tip{top:auto;bottom:calc(100% + 6px)}
-.img.all .pin.tipmode .tip{display:none}
 .legend{margin:12px 0 0;padding:12px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px;
   background:var(--card);border:1px solid var(--line);border-radius:14px;list-style:none}
 .legend[hidden]{display:none}
@@ -893,7 +888,7 @@ function renderQuiz(){
     (RUN.timer ? '<div class="prog tprog"><div id="tfill" style="width:100%"></div></div>' : '') +
     '<div class="img">' +
       '<img src="' + esc(p.img) + '" alt="صورة تشريحية">' +
-      '<div class="hl" style="left:' + n.x + '%;top:' + n.y + '%;width:' + n.w + '%;height:' + n.h + '%"></div>' +
+      '<div class="hl" style="left:' + n.x + '%;top:' + n.y + '%;width:' + n.w + '%;height:' + n.h + '%"><span class="hln">' + esc(String(n.n)) + '</span></div>' +
     '</div>' +
     (RUN.kind === 'rnd' ? '<span class="tag en">' + esc(cur.sec.en) + '</span>' : '') +
     '<div class="q en">Identify structure No. ' + esc(String(n.n)) + '</div>' +
@@ -998,7 +993,7 @@ function showResult(){
     return '<div class="rev">' +
       '<div class="revimg">' +
         '<img src="' + esc(it.p.img) + '" alt="" loading="lazy">' +
-        '<div class="hl2" style="left:' + w.x + '%;top:' + w.y + '%;width:' + w.w + '%;height:' + w.h + '%"></div>' +
+        '<div class="hl2" style="left:' + w.x + '%;top:' + w.y + '%;width:' + w.w + '%;height:' + w.h + '%"><span class="hln">' + esc(String(w.n)) + '</span></div>' +
       '</div>' +
       (RUN.kind === 'rnd' ? '<span class="tag en" style="margin:0 0 4px">' + esc(it.sec.en) + '</span>' : '') +
       '<div class="nm ok-t">No. ' + esc(String(w.n)) + ' — ' + esc(w.lab) + '</div>' +
@@ -1053,8 +1048,7 @@ function study(id, page){
       'style="left:' + n.x + '%;top:' + n.y + '%;width:' + n.w + '%;height:' + n.h + '%" ' +
       'aria-label="النقطة ' + esc(String(n.n)) + '">' +
       '<span class="num">' + esc(String(n.n)) + '</span>' +
-      '<span class="lbl">' + esc(n.name) + '</span>' +
-      '<span class="tip">' + esc(String(n.n)) + '. ' + esc(n.name) + '</span>' +
+      '<span class="lbl"><span>' + esc(n.name) + '</span></span>' +
     '</button>';
   }).join('');
   var legend = '<ol class="legend en" id="legend" hidden>' + p.pins.map(function(n){
@@ -1079,29 +1073,29 @@ function study(id, page){
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-/* الاسم يُعرض داخل البوكس نفسه بحجم خط يناسبه؛ وإن ضاق جدًا يظهر في بطاقة صغيرة ملاصقة داخل حدود الصورة */
+/* الاسم يُعرض دائمًا داخل البوكس نفسه تمامًا: نصغّر الخط، وإن لم يكفِ نُصغّر النص بالـscale حتى يملأ البوكس دون أن يخرج منه */
 function fitLabel(pin){
-  var lbl = pin.querySelector('.lbl'), tip = pin.querySelector('.tip'), box = pin.parentNode;
-  if(!lbl || !box) return;
-  pin.classList.remove('tipmode', 'up');
-  var fs = 13, min = 8.5;
-  function over(){ return lbl.scrollHeight > lbl.clientHeight + 1 || lbl.scrollWidth > lbl.clientWidth + 1; }
-  lbl.style.fontSize = fs + 'px';
-  while(fs > min && over()){ fs -= 0.5; lbl.style.fontSize = fs + 'px'; }
+  var lbl = pin.querySelector('.lbl'), t = lbl && lbl.firstElementChild;
+  if(!t) return;
+  t.style.transform = ''; t.style.whiteSpace = '';
+  var cw = lbl.clientWidth, ch = lbl.clientHeight;
+  if(!cw || !ch) return;
+  var fs = 13, min = 7;
+  function over(){ return t.scrollHeight > ch + 0.5 || t.scrollWidth > cw + 0.5; }
+  t.style.fontSize = fs + 'px';
+  while(fs > min && over()){ fs -= 0.5; t.style.fontSize = fs + 'px'; }
   if(over()){
-    pin.classList.add('tipmode');
-    var b = box.getBoundingClientRect(), r = pin.getBoundingClientRect(), m = 6;
-    box.style.setProperty('--tipw', Math.round(b.width * 0.7) + 'px');
-    tip.style.transform = 'translateX(-50%)';
-    if(r.bottom + 60 > b.bottom - m && r.top - 60 > b.top + m) pin.classList.add('up');
-    var t = tip.getBoundingClientRect(), dx = 0;
-    if(t.left < b.left + m) dx = b.left + m - t.left;
-    else if(t.right > b.right - m) dx = b.right - m - t.right;
-    if(dx) tip.style.transform = 'translateX(calc(-50% + ' + dx + 'px))';
+    /* سطر واحد ثم scale ليتسع عرضًا وارتفاعًا */
+    t.style.whiteSpace = 'nowrap'; t.style.maxWidth = 'none';
+    var sw = t.scrollWidth, sh = t.scrollHeight;
+    var k = Math.min(cw / sw, ch / sh, 1);
+    t.style.transform = 'scale(' + k + ')';
   }
 }
 function fitAll(){ Array.prototype.forEach.call(app.querySelectorAll('.pin.show'), fitLabel); }
 window.addEventListener('resize', fitAll);
+window.addEventListener('orientationchange', fitAll);
+app.addEventListener('load', function(e){ if(e.target && e.target.tagName === 'IMG') fitAll(); }, true);
 
 /* ---------- load ---------- */
 function load(){
